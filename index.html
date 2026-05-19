@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Phone</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="phone">
+    <div class="screen" id="screen">
+
+      <!-- 状态栏 -->
+      <div class="statusbar">
+        <span class="time" id="statusTime">9:41</span>
+        <span class="status-right">
+          <span class="battery" id="statusBattery">
+            <span class="battery-text" id="batteryText">--</span>
+            <span class="battery-shell"><span class="battery-fill" id="batteryFill"></span></span>
+          </span>
+        </span>
+      </div>
+
+      <!-- 主屏 -->
+      <div class="page page-home active" id="pageHome">
+        <div class="home-header">
+          <div class="home-date" id="homeDate"></div>
+        </div>
+        <div class="widgets-grid" id="widgetsGrid"></div>
+        <div class="app-grid" id="appGrid"></div>
+        <div class="dock" id="dock"></div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 设置 -->
+      <div class="page page-settings" id="pageSettings">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">设置</span>
+          <span class="nav-right"></span>
+        </div>
+        <div class="settings-list">
+          <div class="settings-section">
+            <div class="settings-item" data-go="api"><span class="set-text">API 配置</span><span class="set-arrow">›</span></div>
+            <div class="settings-item" data-go="minimax"><span class="set-text">MiniMax 配置</span><span class="set-arrow">›</span></div>
+          </div>
+          <div class="settings-section">
+            <div class="settings-item" id="goMyProfile"><span class="set-text">我的头像与昵称</span><span class="set-arrow">›</span></div>
+            <div class="settings-item" id="goPersonas"><span class="set-text">我的人设（可开小号）</span><span class="set-arrow">›</span></div>
+            <div class="settings-item" id="goBeautify"><span class="set-text">美化</span><span class="set-arrow">›</span></div>
+            <div class="settings-item" id="goExportBackup"><span class="set-text">导出全局备份</span><span class="set-arrow">下载 ›</span></div>
+            <div class="settings-item" id="goImportBackup"><span class="set-text">一键导入备份</span><span class="set-arrow">选择文件 ›</span>
+              <input type="file" id="globalBackupInput" accept="application/json" hidden /></div>
+            <div class="settings-item"><span class="set-text">关于</span><span class="set-arrow">v1.5</span></div>
+          </div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 我的资料 -->
+      <div class="page page-profile" id="pageProfile">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">我的</span>
+          <span class="nav-right" id="saveProfileBtn">保存</span>
+        </div>
+        <div class="form-list">
+          <div class="avatar-uploader">
+            <div class="av" id="myAvBox"><span>点击上传</span></div>
+            <div class="av-hint">点击头像上传图片</div>
+            <input type="file" id="myAvInput" accept="image/*" hidden />
+          </div>
+          <div class="form-section">
+            <div class="form-row">
+              <label>昵称</label>
+              <input type="text" id="myName" placeholder="我的昵称" />
+            </div>
+          </div>
+          <div class="hint" id="profileHint"></div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- API 配置 -->
+      <div class="page page-api" id="pageApi">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">API 配置</span>
+          <span class="nav-right"></span>
+        </div>
+        <div class="form-list">
+          <div class="form-section-title">预设</div>
+          <div class="form-section">
+            <div class="form-row"><label>选择预设</label><select id="presetSelect"></select></div>
+            <div class="form-row"><label>预设名称</label><input type="text" id="presetName" placeholder="例如 OpenAI 官方" /></div>
+          </div>
+          <div class="form-section-title">连接</div>
+          <div class="form-section">
+            <div class="form-row"><label>API URL</label><input type="url" id="apiUrl" placeholder="https://api.openai.com/v1" /></div>
+            <div class="form-row"><label>API Key</label>
+              <input type="text" id="apiKey" autocomplete="off" autocorrect="off" autocapitalize="off"
+                     spellcheck="false" inputmode="text" placeholder="sk-..." class="key-input" />
+            </div>
+          </div>
+          <div class="form-section-title">模型</div>
+          <div class="form-section">
+            <div class="form-row"><label>当前模型</label><select id="modelSelect"><option value="">未选择</option></select></div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" id="savePresetBtn">保存预设</button>
+            <button class="btn" id="fetchModelsBtn">拉取模型</button>
+            <button class="btn" id="saveModelBtn">保存模型</button>
+            <button class="btn btn-danger" id="deletePresetBtn">删除</button>
+          </div>
+          <div class="hint" id="apiHint"></div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- MiniMax 配置 -->
+      <div class="page page-minimax" id="pageMinimax">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">MiniMax 配置</span>
+          <span class="nav-right"></span>
+        </div>
+        <div class="form-list">
+          <div class="form-section-title">账户</div>
+          <div class="form-section">
+            <div class="form-row"><label>Group ID</label><input type="text" id="mmGroup" placeholder="Group ID" autocomplete="off" /></div>
+            <div class="form-row"><label>API Key</label>
+              <input type="text" id="mmKey" class="key-input" placeholder="MiniMax API Key" autocomplete="off" />
+            </div>
+          </div>
+          <div class="form-section-title">语音</div>
+          <div class="form-section">
+            <div class="form-row"><label>模型</label>
+              <select id="mmModel">
+                <option>abab6.5s-chat</option>
+                <option>abab6.5-chat</option>
+                <option>speech-01</option>
+              </select>
+            </div>
+            <div class="form-row"><label>音色</label>
+              <select id="mmVoice">
+                <option>female-shaonv</option>
+                <option>female-yujie</option>
+                <option>male-qn-jingying</option>
+              </select>
+            </div>
+            <div class="form-row"><label>语速</label><input type="range" min="0.5" max="2" step="0.1" value="1" id="mmSpeed" /></div>
+          </div>
+          <div class="btn-group"><button class="btn btn-primary" id="saveMmBtn">保存配置</button></div>
+          <div class="hint" id="mmHint"></div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 聊天列表 -->
+      <div class="page page-chat" id="pageChat">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">聊天</span>
+          <span class="nav-right"></span>
+        </div>
+        <div class="chat-list" id="chatList"></div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 聊天会话 -->
+      <div class="page page-chatroom" id="pageChatroom">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title" id="chatroomTitle">聊天</span>
+          <span class="nav-right" style="display:flex;gap:10px;align-items:center;justify-content:flex-end">
+            <span id="chatroomAi" style="font-size:13px;cursor:pointer" title="和 AI 本体对话">⌘AI</span>
+            <span id="chatroomMore" style="cursor:pointer">···</span>
+          </span>
+        </div>
+        <div class="chatroom-body" id="chatroomBody"></div>
+
+        <!-- + 展开面板：聊天功能 -->
+        <div class="action-panel" id="actionPanel">
+          <div class="action-item" data-act="image"><div class="ai-ic">图</div>发图片
+            <input type="file" id="chatImgInput" accept="image/*" hidden /></div>
+          <div class="action-item" data-act="voice"><div class="ai-ic">话</div>语音通话</div>
+          <div class="action-item" data-act="video"><div class="ai-ic">影</div>视频通话</div>
+          <div class="action-item" data-act="memory"><div class="ai-ic">忆</div>记忆管理</div>
+          <div class="action-item" data-act="transfer"><div class="ai-ic">转</div>转账</div>
+          <div class="action-item" data-act="redpkt"><div class="ai-ic">包</div>红包</div>
+          <div class="action-item" data-act="location"><div class="ai-ic">位</div>发位置</div>
+          <div class="action-item" data-act="offline"><div class="ai-ic">线</div>转为线下</div>
+        </div>
+
+        <div class="chatroom-input">
+          <span class="ci-btn ci-plus" id="plusBtn">+</span>
+          <input type="text" id="chatInput" placeholder="发送消息" />
+          <button id="aiReplyBtn" class="ai-btn">回复</button>
+          <button id="sendBtn" class="send-btn">发送</button>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 聊天设置（… 菜单进入） -->
+      <div class="page page-chat-settings" id="pageChatSettings">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">聊天设置</span>
+          <span class="nav-right" id="saveChatSettingsBtn">保存</span>
+        </div>
+        <div class="form-list">
+          <div class="form-section-title">头像</div>
+          <div class="form-section">
+            <div class="form-row">
+              <label>我的头像</label>
+              <span class="set-arrow" id="changeMyAv">更换 ›</span>
+              <input type="file" id="myAvInput2" accept="image/*" hidden />
+            </div>
+            <div class="form-row">
+              <label>对方头像</label>
+              <span class="set-arrow" id="changeOtherAv">更换 ›</span>
+              <input type="file" id="otherAvInput" accept="image/*" hidden />
+            </div>
+            <div class="form-row">
+              <label>聊天背景</label>
+              <span class="set-arrow" id="changeBg">更换 ›</span>
+              <input type="file" id="bgInput" accept="image/*" hidden />
+            </div>
+            <div class="form-row">
+              <label>清除背景</label>
+              <span class="set-arrow" id="clearBg">清除 ›</span>
+            </div>
+          </div>
+
+          <div class="form-section-title">自动回复 / 主动消息</div>
+          <div class="form-section">
+            <div class="form-row">
+              <label>开启自动回复</label>
+              <div class="switch" id="swAutoReply"></div>
+            </div>
+            <div class="form-row">
+              <label>允许主动发消息</label>
+              <div class="switch" id="swProactive"></div>
+            </div>
+            <div class="form-row">
+              <label>主动间隔(分钟)</label>
+              <input type="number" id="proactiveMin" min="1" value="10" />
+            </div>
+          </div>
+
+          <div class="form-section-title">拍一拍</div>
+          <div class="form-section">
+            <div class="form-row form-row-textarea">
+              <label>我拍对方</label>
+              <textarea id="patText" placeholder="例如：拍了拍 {对方} 的头"></textarea>
+            </div>
+            <div class="form-row form-row-textarea">
+              <label>对方拍我</label>
+              <textarea id="patTextOther" placeholder="例如：拍了拍 {我} 说"快回我啊""></textarea>
+            </div>
+            <div class="form-row" id="doPatRow">
+              <label>立即拍对方</label>
+              <span class="set-arrow">拍 ›</span>
+            </div>
+            <div class="form-row" id="doPatMeRow">
+              <label>让对方拍我</label>
+              <span class="set-arrow">拍 ›</span>
+            </div>
+          </div>
+
+          <div class="form-section-title">视频</div>
+          <div class="form-section">
+            <div class="form-row" id="rowVideoMeeting">
+              <label>视频例会</label>
+              <span class="set-arrow">进入 ›</span>
+            </div>
+          </div>
+
+          <div class="form-section-title">回复规则</div>
+          <div class="form-section">
+            <div class="form-row form-row-textarea">
+              <label>自定义规则</label>
+              <textarea id="replyRule" placeholder="例如：不允许使用句号 / 每次必须先称呼对方等"></textarea>
+            </div>
+            <div class="form-row">
+              <label>显示心声</label>
+              <div class="switch" id="swHeart"></div>
+            </div>
+          </div>
+
+          <div class="form-section-title">记忆设置</div>
+          <div class="form-section">
+            <div class="form-row">
+              <label>多少轮总结一次</label>
+              <input type="number" id="memSummaryEvery" min="3" value="10" />
+            </div>
+            <div class="form-row">
+              <label>参考上下文条数</label>
+              <input type="number" id="memContext" min="2" value="20" />
+            </div>
+            <div class="form-row" id="goMemoryRow">
+              <label>查看记忆</label>
+              <span class="set-arrow">进入「记忆」App ›</span>
+            </div>
+          </div>
+
+          <div class="form-section-title">聊天记录</div>
+          <div class="form-section">
+            <div class="form-row" id="rowSearch"><label>搜索聊天</label><span class="set-arrow">›</span></div>
+            <div class="form-row" id="rowExport"><label>导出聊天记录</label><span class="set-arrow">下载 ›</span></div>
+            <div class="form-row" id="rowImport"><label>导入聊天记录</label><span class="set-arrow">选择文件 ›</span>
+              <input type="file" id="importInput" accept="application/json" hidden />
+            </div>
+            <div class="form-row" id="rowClear"><label>删除聊天记录</label><span class="set-arrow" style="color:var(--danger)">清空 ›</span></div>
+          </div>
+
+          <div class="form-section-title">黑名单</div>
+          <div class="form-section">
+            <div class="form-row">
+              <label>我已拉黑对方</label>
+              <div class="switch" id="swBlockOther"></div>
+            </div>
+            <div class="form-row">
+              <label>允许角色拉黑我</label>
+              <div class="switch" id="swAllowBlockMe"></div>
+            </div>
+            <div class="form-row">
+              <label>被对方拉黑</label>
+              <span class="set-arrow" id="blockedByOtherText">未拉黑</span>
+            </div>
+          </div>
+
+          <div class="hint" id="chatSettingsHint"></div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 联系人列表 -->
+      <div class="page page-contacts" id="pageContacts">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">联系人</span>
+          <span class="nav-right" id="addContactBtn">添加</span>
+        </div>
+        <div class="contacts-list" id="contactsList"></div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 联系人编辑 -->
+      <div class="page page-contact-edit" id="pageContactEdit">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title" id="contactEditTitle">编辑角色</span>
+          <span class="nav-right" id="saveContactBtn">保存</span>
+        </div>
+        <div class="form-list">
+          <div class="avatar-uploader">
+            <div class="av" id="cAvBox"><span>点击上传</span></div>
+            <div class="av-hint">点击设置角色头像</div>
+            <input type="file" id="cAvInput" accept="image/*" hidden />
+          </div>
+
+          <div class="form-section-title">基本</div>
+          <div class="form-section">
+            <div class="form-row"><label>姓名</label><input type="text" id="cName" placeholder="角色姓名" /></div>
+            <div class="form-row"><label>性别</label>
+              <select id="cGender"><option value="女">女</option><option value="男">男</option><option value="其他">其他</option></select>
+            </div>
+            <div class="form-row"><label>分组</label>
+              <select id="cGroup"></select>
+            </div>
+            <div class="form-row"><label>新建分组</label><input type="text" id="cNewGroup" placeholder="留空则使用上面所选" /></div>
+          </div>
+
+          <div class="form-section-title">人设</div>
+          <div class="form-section">
+            <div class="form-row form-row-textarea"><label>人设</label><textarea id="cPersona" rows="4" placeholder="角色性格、说话方式、爱好"></textarea></div>
+            <div class="form-row form-row-textarea"><label>背景</label><textarea id="cBackground" rows="4" placeholder="角色背景故事 / 设定"></textarea></div>
+          </div>
+
+          <div class="form-section-title">绑定</div>
+          <div class="form-section">
+            <div class="form-row"><label>世界书</label><select id="cWorldBook"></select></div>
+            <div class="form-row"><label>MiniMax 音色</label>
+              <select id="cVoice">
+                <option value="">不绑定</option>
+                <option>female-shaonv</option>
+                <option>female-yujie</option>
+                <option>male-qn-jingying</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-group"><button class="btn btn-danger" id="deleteContactBtn">删除角色</button></div>
+          <div class="hint" id="contactHint"></div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 世界书 - 分类列表（首页） -->
+      <div class="page page-world-cats" id="pageWorlds">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">世界书</span>
+          <span class="nav-right" id="addWorldCatBtn">添加分类</span>
+        </div>
+        <div class="contacts-list" id="worldCatsList"></div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 世界书 - 某分类下的列表 -->
+      <div class="page page-worlds" id="pageWorldList">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title" id="worldListTitle">分类</span>
+          <span class="nav-right" id="addWorldBtn">添加</span>
+        </div>
+        <div class="contacts-list" id="worldsList"></div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 世界书编辑 -->
+      <div class="page page-world-edit" id="pageWorldEdit">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title" id="worldEditTitle">编辑世界书</span>
+          <span class="nav-right" id="saveWorldBtn">保存</span>
+        </div>
+        <div class="form-list">
+          <div class="form-section-title">基本</div>
+          <div class="form-section">
+            <div class="form-row"><label>名称</label><input type="text" id="wName" placeholder="世界书名称" /></div>
+            <div class="form-row"><label>分类</label><select id="wCategory"></select></div>
+            <div class="form-row"><label>新建分类</label><input type="text" id="wNewCategory" placeholder="留空使用上面所选" /></div>
+            <div class="form-row form-row-textarea"><label>简介</label><textarea id="wDesc" rows="3" placeholder="一句话简介"></textarea></div>
+          </div>
+          <div class="form-section-title">条目</div>
+          <div class="form-section" id="wEntries"></div>
+          <div class="btn-group">
+            <button class="btn" id="addEntryBtn">添加条目</button>
+            <button class="btn btn-danger" id="deleteWorldBtn">删除世界书</button>
+          </div>
+          <div class="hint" id="worldHint"></div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 记忆 App：角色列表 -->
+      <div class="page page-memory" id="pageMemory">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">记忆</span>
+          <span class="nav-right"></span>
+        </div>
+        <div class="contacts-list" id="memoryList"></div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 记忆 App：角色的记忆详情 -->
+      <div class="page page-memory-detail" id="pageMemoryDetail">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title" id="memoryDetailTitle">记忆</span>
+          <span class="nav-right" id="addMemoryBtn">添加</span>
+        </div>
+        <div class="form-list" id="memoryDetailList"></div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 线下模式 -->
+      <div class="page page-offline" id="pageOffline">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title" id="offlineTitle">线下 · 对话</span>
+          <span class="nav-right" id="offlineSettingsBtn">设置</span>
+        </div>
+        <div class="offline-body" id="offlineBody"></div>
+        <div class="chatroom-input">
+          <input type="text" id="offlineInput" placeholder="描述你的动作 / 台词（线下场景）" />
+          <button id="offlineReplyBtn" class="ai-btn">回复</button>
+          <button id="offlineSendBtn" class="send-btn">发送</button>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 线下设置 -->
+      <div class="page page-offline-settings" id="pageOfflineSettings">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">线下设置</span>
+          <span class="nav-right" id="saveOfflineBtn">保存</span>
+        </div>
+        <div class="form-list">
+          <div class="form-section-title">文风</div>
+          <div class="form-section">
+            <div class="form-row">
+              <label>文风预设</label>
+              <select id="offStyle">
+                <option value="日常生活">日常生活</option>
+                <option value="言情细腻">言情细腻</option>
+                <option value="古风文言">古风文言</option>
+                <option value="冷淡克制">冷淡克制</option>
+                <option value="幽默吐槽">幽默吐槽</option>
+                <option value="悬疑紧张">悬疑紧张</option>
+              </select>
+            </div>
+            <div class="form-row form-row-textarea">
+              <label>自定义文风</label>
+              <textarea id="offStyleCustom" placeholder="补充：希望AI用什么样的笔触、语气、动作描写来回复"></textarea>
+            </div>
+          </div>
+          <div class="form-section-title">回复字数</div>
+          <div class="form-section">
+            <div class="form-row">
+              <label>每段大约</label>
+              <input type="number" id="offLen" min="20" max="2000" step="20" value="200" />
+            </div>
+            <div class="form-row">
+              <label>松紧度</label>
+              <select id="offLenStrict">
+                <option value="loose">大致符合</option>
+                <option value="strict">严格遵守</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-section-title">世界书绑定</div>
+          <div class="form-section">
+            <div class="form-row">
+              <label>世界书</label>
+              <select id="offWorld"></select>
+            </div>
+          </div>
+          <div class="hint" id="offlineHint"></div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 视频通话 / 视频例会 -->
+      <div class="page page-video-call" id="pageVideoCall">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title" id="videoCallTitle">视频通话</span>
+          <span class="nav-right" id="videoCallHang">挂断</span>
+        </div>
+        <div class="video-call-body">
+          <div class="vc-remote">
+            <div class="vc-remote-inner" id="vcRemoteInner">等待对方画面…</div>
+          </div>
+          <div class="vc-local">
+            <video id="vcLocalVideo" autoplay playsinline muted></video>
+            <div class="vc-local-fallback" id="vcLocalFallback">摄像头未开启</div>
+          </div>
+          <div class="vc-actions">
+            <button class="btn" id="vcStartCam">开启摄像头</button>
+            <button class="btn" id="vcStopCam">关闭摄像头</button>
+          </div>
+          <div class="hint" id="vcHint"></div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 美化 -->
+      <div class="page page-beautify" id="pageBeautify">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">美化</span>
+          <span class="nav-right" id="saveBeautifyBtn">保存</span>
+        </div>
+        <div class="form-list">
+          <div class="form-section-title">主题色</div>
+          <div class="form-section">
+            <div class="form-row"><label>主色调</label><input type="color" id="bThemeColor" /></div>
+            <div class="form-row"><label>背景色</label><input type="color" id="bBgColor" /></div>
+            <div class="form-row"><label>字体大小</label><input type="number" id="bFontSize" min="12" max="20" step="1" value="15" /></div>
+          </div>
+          <div class="form-section-title">气泡 CSS（直接写 CSS 代码）</div>
+          <div class="form-section">
+            <div class="form-row form-row-textarea"><label>我的气泡</label>
+              <textarea id="bBubbleMe" placeholder="例如: background:linear-gradient(135deg,#7aa7e0,#5f8ec9);color:#fff;border-radius:18px"></textarea>
+            </div>
+            <div class="form-row form-row-textarea"><label>对方气泡</label>
+              <textarea id="bBubbleOther" placeholder="例如: background:#fff;color:#333"></textarea>
+            </div>
+          </div>
+          <div class="form-section-title">壁纸</div>
+          <div class="form-section">
+            <div class="form-row"><label>主屏壁纸</label><span class="set-arrow" id="bChangeWall">更换 ›</span>
+              <input type="file" id="bWallInput" accept="image/*" hidden /></div>
+            <div class="form-row"><label>清除壁纸</label><span class="set-arrow" id="bClearWall">清除 ›</span></div>
+            <div class="form-row"><label>聊天默认背景</label><span class="set-arrow" id="bChangeChatBg">更换 ›</span>
+              <input type="file" id="bChatBgInput" accept="image/*" hidden /></div>
+            <div class="form-row"><label>清除聊天默认背景</label><span class="set-arrow" id="bClearChatBg">清除 ›</span></div>
+          </div>
+          <div class="hint" id="beautifyHint"></div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 我的人设管理（多账号 / 小号） -->
+      <div class="page page-personas" id="pagePersonas">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">我的人设</span>
+          <span class="nav-right" id="addPersonaBtn">添加</span>
+        </div>
+        <div class="contacts-list" id="personasList"></div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 我的人设编辑 -->
+      <div class="page page-persona-edit" id="pagePersonaEdit">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title" id="personaEditTitle">编辑人设</span>
+          <span class="nav-right" id="savePersonaBtn">保存</span>
+        </div>
+        <div class="form-list">
+          <div class="avatar-uploader">
+            <div class="av" id="pAvBox"><span>点击上传</span></div>
+            <div class="av-hint">小号头像（聊天时显示）</div>
+            <input type="file" id="pAvInput" accept="image/*" hidden />
+          </div>
+          <div class="form-section">
+            <div class="form-row"><label>昵称</label><input type="text" id="pName" placeholder="例如：阿狸 / 小号A" /></div>
+            <div class="form-row form-row-textarea"><label>人设</label><textarea id="pPersona" placeholder="你的性格、身份、喜好、说话风格"></textarea></div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" id="usePersonaBtn">设为当前在用</button>
+            <button class="btn btn-danger" id="deletePersonaBtn">删除</button>
+          </div>
+          <div class="hint" id="personaHint"></div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 情侣空间 -->
+      <div class="page page-couple" id="pageCouple">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">情侣空间</span>
+          <span class="nav-right" id="coupleSettingsBtn">设置</span>
+        </div>
+        <div style="flex:1;overflow:auto;padding-bottom:80px">
+          <div class="couple-cover" id="coupleCover">
+            <div class="cc-name" id="ccName">未绑定</div>
+            <div class="cc-days" id="ccDays">在一起 0 天 · 亲密度 0</div>
+          </div>
+          <div class="cc-section">
+            <h4>纪念日</h4>
+            <div id="ccAnniversaryList"></div>
+            <div class="btn-group" style="margin-top:6px"><button class="btn" id="addAnniversaryBtn">+ 添加纪念日</button></div>
+          </div>
+          <div class="cc-section">
+            <h4>悄悄话</h4>
+            <div id="ccNoteList"></div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <input id="ccNoteInput" placeholder="写一句悄悄话…" style="flex:1;background:var(--bg-3);border-radius:10px;padding:8px 10px;font-size:13px"/>
+              <button class="btn btn-primary" id="ccAddNoteBtn" style="flex:0;padding:8px 14px">发布</button>
+            </div>
+            <div class="hint" id="ccHint" style="margin-top:6px">对方（角色）会自动根据场景把心情写进悄悄话</div>
+          </div>
+          <div class="cc-section">
+            <h4>私密内容</h4>
+            <div id="ccPrivate" style="color:var(--text-3);font-size:13px">该区域待开放，可记录两人私密的小事…</div>
+          </div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 情侣空间设置 -->
+      <div class="page page-couple-settings" id="pageCoupleSettings">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">情侣空间设置</span>
+          <span class="nav-right" id="saveCoupleBtn">保存</span>
+        </div>
+        <div class="form-list">
+          <div class="form-section-title">绑定关系</div>
+          <div class="form-section">
+            <div class="form-row"><label>绑定联系人</label><select id="coupleContact"></select></div>
+            <div class="form-row"><label>关系</label>
+              <select id="coupleRelation">
+                <option>情侣</option>
+                <option>朋友</option>
+                <option>兄弟</option>
+                <option>姐妹</option>
+                <option>家人</option>
+                <option>其他</option>
+              </select>
+            </div>
+            <div class="form-row"><label>起始日期</label><input type="date" id="coupleStartDate" /></div>
+          </div>
+          <div class="form-section-title">装饰</div>
+          <div class="form-section">
+            <div class="form-row"><label>封面图</label><span class="set-arrow" id="coupleCoverBtn">更换 ›</span>
+              <input type="file" id="coupleCoverInput" accept="image/*" hidden /></div>
+            <div class="form-row"><label>清除封面</label><span class="set-arrow" id="coupleClearCover">清除 ›</span></div>
+          </div>
+          <div class="hint" id="coupleHint"></div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 同人世界 -->
+      <div class="page page-fanfic" id="pageFanfic">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">同人世界</span>
+          <span class="nav-right" id="addFicBtn">写文</span>
+        </div>
+        <div class="fic-list" id="ficList"></div>
+        <div class="home-indicator"></div>
+      </div>
+      <!-- 同人世界编辑 -->
+      <div class="page page-fanfic-edit" id="pageFanficEdit">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title" id="ficEditTitle">写文</span>
+          <span class="nav-right" id="saveFicBtn">保存</span>
+        </div>
+        <div class="form-list">
+          <div class="form-section">
+            <div class="form-row"><label>标题</label><input type="text" id="ficTitle" placeholder="标题"/></div>
+            <div class="form-row"><label>类型</label>
+              <select id="ficType">
+                <option value="同人">同人</option>
+                <option value="随笔">随笔</option>
+                <option value="日记">日记</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+            <div class="form-row form-row-textarea"><label>正文</label><textarea id="ficContent" rows="10" placeholder="写下你的故事 / 随笔…"></textarea></div>
+          </div>
+          <div class="btn-group">
+            <button class="btn" id="ficAskAiBtn">让 AI 阅读并评价</button>
+            <button class="btn" id="ficAskRoleBtn">让角色阅读</button>
+            <button class="btn btn-danger" id="deleteFicBtn">删除</button>
+          </div>
+          <div class="form-section-title">评价 / 反馈</div>
+          <div class="form-section">
+            <div class="form-row form-row-textarea" style="padding:14px"><label style="width:60px">AI 评价</label><textarea id="ficAiReview" readonly placeholder="AI 的真诚评价（点击上方按钮生成）"></textarea></div>
+            <div class="form-row form-row-textarea" style="padding:14px"><label style="width:60px">角色读后</label><textarea id="ficRoleReview" readonly placeholder="角色读后的反应（可选择角色）"></textarea></div>
+            <div class="form-row"><label>选择角色</label><select id="ficRoleSelect"></select></div>
+          </div>
+          <div class="hint" id="ficHint"></div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 论坛 -->
+      <div class="page page-forum" id="pageForum">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">论坛</span>
+          <span class="nav-right" id="forumNewBtn">发帖</span>
+        </div>
+        <div class="forum-tabs" id="forumTabs"></div>
+        <div class="forum-list" id="forumList"></div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 日程表 -->
+      <div class="page page-schedule" id="pageSchedule">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">日程表</span>
+          <span class="nav-right" id="genScheduleBtn">生成</span>
+        </div>
+        <div class="form-list">
+          <div class="form-section">
+            <div class="form-row"><label>角色</label><select id="scheduleRole"></select></div>
+            <div class="form-row"><label>日期</label><input type="date" id="scheduleDate"/></div>
+          </div>
+          <div class="form-section" id="scheduleContent" style="padding:14px;line-height:1.7;font-size:14px;white-space:pre-wrap;min-height:160px;color:var(--text-2)">点击右上角「生成」让 AI 根据角色人设生成这一天的日程</div>
+          <div class="hint" id="scheduleHint"></div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 占位 App -->
+      <div class="page page-placeholder" id="pagePlaceholder">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title" id="phTitle">占位</span>
+          <span class="nav-right"></span>
+        </div>
+        <div class="placeholder-body">
+          <div class="ph-icon-wrap"><img id="phIconImg" alt="" /></div>
+          <div class="ph-name" id="phName">占位</div>
+          <div class="ph-desc">该 App 暂为占位，敬请期待。</div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 联系人聊天里：AI 本体对话页（指令模式） -->
+      <div class="page page-ai-direct" id="pageAiDirect">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title" id="aiDirectTitle">和 AI 本体对话</span>
+          <span class="nav-right" id="aiDirectClear">清空</span>
+        </div>
+        <div class="chatroom-body" id="aiDirectBody"></div>
+        <div class="chatroom-input">
+          <input id="aiDirectInput" type="text" placeholder="给 AI 本体下指令、肘击它…" />
+          <button id="aiDirectSend" class="send-btn">发送</button>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 查手机（占位六） -->
+      <div class="page page-phonepeek" id="pagePhonePeek">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">查手机</span>
+          <span class="nav-right" id="phonePeekChoose">选择</span>
+        </div>
+        <div class="form-list">
+          <div class="form-section" id="phonePeekHeader" style="padding:14px;display:flex;align-items:center;gap:10px">
+            <div class="contact-avatar" id="ppAvatar" style="width:42px;height:42px">?</div>
+            <div style="flex:1">
+              <div style="font-size:15px;font-weight:600" id="ppName">未选择角色</div>
+              <div style="font-size:12px;color:var(--text-2)" id="ppMeta">从右上角「选择」选一个联系人</div>
+            </div>
+            <span class="set-arrow" id="ppRefresh" title="一键刷新（只调一次 API）">⟳ 刷新</span>
+          </div>
+          <div class="app-grid" id="phonePeekApps" style="padding:14px 4px 0"></div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+      <!-- 查手机 - 子界面（聊天/备忘录/邮箱/浏览器/论坛/视频/视奸） -->
+      <div class="page page-phonepeek-view" id="pagePhonePeekView">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title" id="ppvTitle">查看</span>
+          <span class="nav-right"></span>
+        </div>
+        <div class="form-list">
+          <div class="form-section" id="ppvBody" style="padding:14px;font-size:14px;line-height:1.7;white-space:pre-wrap;min-height:160px;color:var(--text-2)">这里会显示从「查手机」一键刷新得到的内容</div>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 直播（占位七） -->
+      <div class="page page-live" id="pageLive">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title">直播</span>
+          <span class="nav-right" id="liveNew">开播</span>
+        </div>
+        <div class="forum-tabs" id="liveTabs"></div>
+        <div class="forum-list" id="liveList"></div>
+        <div class="home-indicator"></div>
+      </div>
+      <!-- 直播房间 -->
+      <div class="page page-live-room" id="pageLiveRoom">
+        <div class="nav-bar">
+          <span class="nav-back" data-back>返回</span>
+          <span class="nav-title" id="lrTitle">直播间</span>
+          <span class="nav-right" id="lrEnd">下播</span>
+        </div>
+        <div class="live-stage" id="lrStage">
+          <div class="lr-cover" id="lrCover"></div>
+          <div class="lr-top">
+            <div class="lr-host" id="lrHost"></div>
+            <div class="lr-viewers" id="lrViewers">👀 0</div>
+          </div>
+          <div class="lr-danmu" id="lrDanmu"></div>
+        </div>
+        <div class="chatroom-input">
+          <input id="lrInput" placeholder="发条弹幕…"/>
+          <button id="lrSend" class="send-btn">发送</button>
+          <button id="lrRefresh" class="ai-btn">刷新</button>
+        </div>
+        <div class="home-indicator"></div>
+      </div>
+
+      <!-- 论坛抽屉 / 用户主页 / 私信 / 热搜（侧滑） -->
+      <div class="forum-drawer-mask" id="forumDrawerMask"><div class="forum-drawer" id="forumDrawer"></div></div>
+
+      <!-- 通用模态弹窗 -->
+      <div class="modal-mask" id="modalMask">
+        <div class="modal" id="modalBox"></div>
+      </div>
+
+      <!-- 可拖动悬浮球 -->
+      <div class="fab" id="fab">
+        <div class="fab-main" id="fabMain">＋</div>
+        <div class="fab-menu" id="fabMenu">
+          <div class="fab-item" data-fab="home">主屏</div>
+          <div class="fab-item" data-fab="api">API</div>
+          <div class="fab-item" data-fab="settings">设置</div>
+          <div class="fab-item" data-fab="back">返回</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="app-ext.js"></script>
+  <script src="app-ext2.js"></script>
+</body>
+</html>
